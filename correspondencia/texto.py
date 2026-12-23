@@ -18,6 +18,8 @@ def normalizar(texto):
     return " ".join(p for p in texto.split() if p not in STOPWORDS)
 
 
-def texto_do_item(item):
+def texto_do_item(item, incluir_local=True):
+    if incluir_local:
+        return f"{item.titulo} {item.descricao} {item.local}"
     return f"{item.titulo} {item.descricao}"
 

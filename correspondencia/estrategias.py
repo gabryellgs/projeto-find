@@ -37,15 +37,21 @@ class B0(Estrategia):
 class T1(Estrategia):
     nome = "T1"
 
+    def __init__(self, incluir_local=True):
+        super().__init__()
+        self.incluir_local = incluir_local
+        if not incluir_local:
+            self.nome = "T1 (sem local)"
+
     def preparar(self, candidatos):
         super().preparar(candidatos)
         # Cada texto vira um vetor com o "peso" de cada trecho de 3 a 5 letras.
         self.vetorizador = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))
-        textos = [normalizar(texto_do_item(c)) for c in self.candidatos]
+        textos = [normalizar(texto_do_item(c, incluir_local=self.incluir_local)) for c in self.candidatos]
         self.matriz = self.vetorizador.fit_transform(textos)
 
     def pontuar(self, perdido):
-        consulta = self.vetorizador.transform([normalizar(texto_do_item(perdido))])
+        consulta = self.vetorizador.transform([normalizar(texto_do_item(perdido, incluir_local=self.incluir_local))])
         similaridades = cosine_similarity(consulta, self.matriz)[0]  # de 0 a 1
         return {c.id: float(s) for c, s in zip(self.candidatos, similaridades)}
 
@@ -96,10 +102,13 @@ class V(Estrategia):
 
 class F(Estrategia):
 
-    def __init__(self, usar_foto=True):
+    def __init__(self, usar_foto=True, incluir_local=True):
         self.usar_foto = usar_foto
+        self.incluir_local = incluir_local
         self.nome = "F" if usar_foto else "F (sem foto)"
-        self.t1 = T1()
+        if not incluir_local:
+            self.nome += " (sem local)"
+        self.t1 = T1(incluir_local=incluir_local)
         self.v = V()
 
     def preparar(self, candidatos):
